@@ -1,4 +1,4 @@
-"""The diagnostics download shows the configuration without the password."""
+"""The diagnostics download shows the configuration without the password and user name."""
 
 from __future__ import annotations
 
@@ -7,7 +7,16 @@ import json
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 
-from custom_components.s7.const import CONF_HOST, CONF_PASSWORD, CONF_PORT, CONF_RACK, CONF_SLOT, CONF_TAGS, DOMAIN
+from custom_components.s7.const import (
+    CONF_HOST,
+    CONF_PASSWORD,
+    CONF_PORT,
+    CONF_RACK,
+    CONF_SLOT,
+    CONF_TAGS,
+    CONF_USERNAME,
+    DOMAIN,
+)
 from custom_components.s7.diagnostics import async_get_config_entry_diagnostics
 
 
@@ -22,6 +31,7 @@ async def test_diagnostics(hass: HomeAssistant, s7_server) -> None:
             CONF_SLOT: 0,
             CONF_PORT: port,
             CONF_PASSWORD: "hunter2",
+            CONF_USERNAME: "operator7",
             CONF_TAGS: ["DB1.DBD0:REAL"],
         },
         options={"scan_interval": 15, CONF_TAGS: ["DB1.DBD0:REAL", "DB2.DBW40:INT"]},
@@ -40,6 +50,8 @@ async def test_diagnostics(hass: HomeAssistant, s7_server) -> None:
 
     text = json.dumps(result)  # the download is JSON
     assert "hunter2" not in text
+    assert "operator7" not in text
+    assert result["entry"]["data"][CONF_USERNAME] == "**REDACTED**"
     assert result["entry"]["data"][CONF_PASSWORD] == "**REDACTED**"
     assert result["entry"]["data"][CONF_HOST] == "127.0.0.1"
     assert result["entry"]["data"][CONF_PORT] == port
