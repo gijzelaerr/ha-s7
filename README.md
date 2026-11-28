@@ -31,7 +31,7 @@ Two wire protocols are supported, both pure Python with no native dependencies:
 - **All S7 types** — `BOOL`, `BYTE`/`SINT`/`USINT`, `INT`/`UINT`/`WORD`, `DINT`/`UDINT`/`DWORD`, `REAL`, `LREAL`, `LINT`/`ULINT`, `STRING[n]`, `WSTRING[n]`, `DATE`, `TIME`, `S5TIME` (read-only), `TOD`, `DT`, `DTL`, `LDT`, `LTIME`, `LTOD`
 - **Sensors Home Assistant understands** — numeric sensors are measurements (so they get statistics and graphs), `TIME`/`LTIME`/`S5TIME` are durations in seconds, `DATE` is a date, and `DT`/`DTL` are timestamps. The PLC stores `DT` and `DTL` without a time zone; they are read as being in Home Assistant's time zone.
 - **Batched reads** — multi-variable requests on the legacy protocol and for DB tags on S7CommPlus (other S7CommPlus areas are read one at a time)
-- **TLS + password authentication** — S7CommPlus V2/V3 on S7-1200/1500
+- **TLS + password authentication** — S7CommPlus V2/V3 on S7-1200/1500, with an access-level password or a user name and password (user management, UMAC)
 - **CPU state sensor** — shows whether the PLC is in Run or Stop. An S7-1200 on S7CommPlus does not report its state, and neither does a classic CPU that refuses the query; the sensor is then unknown.
 - **Diagnostic sensors** — read/write counters, read latency and connected-since per PLC (disabled by default; enable them on the device page)
 - **`write_tag` and `pulse_tag` services** for automations
@@ -64,7 +64,8 @@ The integration is configured entirely through the HA UI. During setup:
 | TCP port | S7 port | `102` |
 | Protocol | `legacy` (classic S7 / PUT/GET) or `s7commplus` (S7-1200/1500) | `legacy` |
 | Use TLS | S7CommPlus V2/V3 only (S7-1200 FW ≥ 4.3 / S7-1500 FW ≥ 2.9) | off |
-| Password | PLC legitimation password (S7CommPlus only) | — |
+| User name | User for a PLC with user management (UMAC); S7CommPlus with TLS only | — |
+| Password | PLC legitimation password, or the user's password with a user name (S7CommPlus only) | — |
 | Tags | Newline- or semicolon-separated PLC4X or nodeS7 addresses | — |
 
 Rack and slot are only used by the legacy protocol.
@@ -73,7 +74,7 @@ Rack and slot are only used by the legacy protocol.
 
 - **S7-300/400**: use `legacy`.
 - **S7-1200/1500 with PUT/GET enabled** (TIA Portal → CPU properties → Protection & security → Connection mechanisms → "Permit access with PUT/GET communication from remote partner"): `legacy` works and is the best-tested path.
-- **S7-1200/1500 with PUT/GET disabled**: use `s7commplus`, enable TLS and enter the PLC password where the firmware requires it. S7CommPlus support is new and has so far only been tested against an emulator, so please report problems.
+- **S7-1200/1500 with PUT/GET disabled**: use `s7commplus`, enable TLS and enter the PLC password where the firmware requires it. A PLC with user management (UMAC) needs a user name as well; leave it empty for an access-level password. S7CommPlus support is new and has so far only been tested against an emulator, so please report problems.
 
 On S7-1200/1500, tags are addressed by absolute byte offset, so each data block you read must have **"Optimized block access" turned off**. Symbolic access to optimized blocks is not supported yet.
 

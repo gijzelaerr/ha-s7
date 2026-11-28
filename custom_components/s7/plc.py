@@ -197,19 +197,31 @@ class LegacyPlcClient:
 class CommPlusPlcClient:
     """S7CommPlus backend (s7commplus) for S7-1200/1500."""
 
-    def __init__(self, host: str, port: int, use_tls: bool, password: str | None) -> None:
+    def __init__(self, host: str, port: int, use_tls: bool, password: str | None, username: str | None = None) -> None:
         self._client = CommPlusClient()
         self._host = host
         self._port = port
         self._use_tls = use_tls
         self._password = password
+        self._username = username
 
     @property
     def connected(self) -> bool:
         return bool(self._client.connected)
 
     def connect(self) -> None:
-        self._client.connect(self._host, self._port, use_tls=self._use_tls, password=self._password or None)
+        if not self._username:
+            self._client.connect(self._host, self._port, use_tls=self._use_tls, password=self._password or None)
+            return
+        # s7commplus takes a user name only through authenticate(). Given to
+        # connect(), the password would first be tried without the user name,
+        # which a PLC with user management (UMAC) refuses.
+        self._client.connect(self._host, self._port, use_tls=self._use_tls)
+        try:
+            self._client.authenticate(self._password or "", self._username)
+        except BaseException:
+            self._client.disconnect()
+            raise
 
     def disconnect(self) -> None:
         self._client.disconnect()
@@ -298,10 +310,11 @@ def create_client(
     port: int,
     use_tls: bool,
     password: str | None,
+    username: str | None = None,
 ) -> PlcClient:
     """Build the backend for the configured protocol."""
     if protocol == PROTOCOL_S7COMMPLUS:
-        return CommPlusPlcClient(host, port, use_tls, password)
+        return CommPlusPlcClient(host, port, use_tls, password, username)
     if protocol == PROTOCOL_LEGACY:
         return LegacyPlcClient(host, rack, slot, port)
     raise ValueError(f"Unknown protocol: {protocol!r}")

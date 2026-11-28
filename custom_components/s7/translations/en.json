@@ -11,6 +11,7 @@
           "port": "TCP port",
           "protocol": "Protocol",
           "use_tls": "Use TLS (S7CommPlus V2/V3 only)",
+          "username": "User name (S7CommPlus with TLS only, optional)",
           "password": "PLC password (S7CommPlus only, optional)",
           "tags": "Tags"
         },
@@ -18,6 +19,7 @@
           "protocol": "Legacy: classic S7 (PUT/GET) for S7-300/400 and S7-1200/1500 with PUT/GET enabled. S7CommPlus: S7-1200/1500 where PUT/GET is disabled.",
           "rack": "Used by the legacy protocol only.",
           "slot": "Used by the legacy protocol only.",
+          "username": "Only for a PLC with user management (UMAC): the user's name, with that user's password below. Leave it empty for a PLC protected by an access-level password.",
           "tags": "One address per line (or separated by semicolons)."
         }
       },
@@ -31,12 +33,14 @@
           "port": "TCP port",
           "protocol": "Protocol",
           "use_tls": "Use TLS (S7CommPlus V2/V3 only)",
+          "username": "User name (S7CommPlus with TLS only, optional)",
           "password": "PLC password (S7CommPlus only, optional)"
         },
         "data_description": {
           "protocol": "Legacy: classic S7 (PUT/GET) for S7-300/400 and S7-1200/1500 with PUT/GET enabled. S7CommPlus: S7-1200/1500 where PUT/GET is disabled.",
           "rack": "Used by the legacy protocol only.",
           "slot": "Used by the legacy protocol only.",
+          "username": "Only for a PLC with user management (UMAC). Empty this field to log in with the password alone.",
           "password": "Empty this field to remove the stored password."
         }
       }
@@ -44,8 +48,9 @@
     "error": {
       "cannot_connect": "Could not connect to the PLC. Check host, port, protocol and rack/slot. On S7-1200/1500 the legacy protocol needs PUT/GET to be permitted.",
       "cannot_read_tag": "Connected to the PLC, but could not read: {tag}. Check that the address exists and the data block is long enough. On S7-1200/1500 the data block must have 'Optimized block access' turned off.",
-      "invalid_auth": "The PLC refused the password. Check the password set in the PLC's protection settings.",
-      "invalid_tags": "One or more tag addresses could not be parsed, or are arrays (not supported). Check the syntax."
+      "invalid_auth": "The PLC refused the password. Check the password set in the PLC's protection settings, or, with a user name, the user's name and password.",
+      "invalid_tags": "One or more tag addresses could not be parsed, or are arrays (not supported). Check the syntax.",
+      "username_needs_tls": "A user name needs the S7CommPlus protocol with TLS turned on."
     },
     "abort": {
       "already_configured": "This PLC is already configured.",

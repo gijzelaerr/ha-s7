@@ -23,6 +23,7 @@ from .const import (
     CONF_SLOT,
     CONF_TAGS,
     CONF_USE_TLS,
+    CONF_USERNAME,
     DEFAULT_PORT,
     DEFAULT_PROTOCOL,
     DEFAULT_RACK,
@@ -30,6 +31,7 @@ from .const import (
     DEFAULT_SLOT,
     DOMAIN,
     PROTOCOL_CHOICES,
+    PROTOCOL_S7COMMPLUS,
     plc_id,
 )
 from .coordinator import parse_tags as _parse_tags_for_validation
@@ -49,6 +51,7 @@ _CONNECTION_FIELDS: dict[vol.Marker, Any] = {
     vol.Optional(CONF_PORT, default=DEFAULT_PORT): int,
     vol.Optional(CONF_PROTOCOL, default=DEFAULT_PROTOCOL): vol.In(PROTOCOL_CHOICES),
     vol.Optional(CONF_USE_TLS, default=False): bool,
+    vol.Optional(CONF_USERNAME): str,
     vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
 }
 _CONNECTION_KEYS = frozenset(str(key) for key in _CONNECTION_FIELDS)
@@ -63,6 +66,19 @@ def split_tags(raw: str) -> list[str]:
     Commas are not separators: nodeS7 addresses (``DB1,R0``) contain them.
     """
     return list(dict.fromkeys(t.strip() for t in re.split(r"[\n;]", raw) if t.strip()))
+
+
+def username_error(connection: Mapping[str, Any]) -> str | None:
+    """The error for a user name the connection cannot send, if any.
+
+    A user name selects user management (UMAC) legitimation, which S7CommPlus
+    only does over TLS.
+    """
+    if not connection.get(CONF_USERNAME):
+        return None
+    if connection.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) != PROTOCOL_S7COMMPLUS or not connection.get(CONF_USE_TLS):
+        return "username_needs_tls"
+    return None
 
 
 def _blocking_test_read(connection: Mapping[str, Any], tags: list[str]) -> tuple[str | None, str]:
@@ -82,6 +98,7 @@ def _blocking_test_read(connection: Mapping[str, Any], tags: list[str]) -> tuple
         port=connection.get(CONF_PORT, DEFAULT_PORT),
         use_tls=connection.get(CONF_USE_TLS, False),
         password=connection.get(CONF_PASSWORD),
+        username=connection.get(CONF_USERNAME),
     )
     try:
         try:
@@ -150,7 +167,9 @@ class S7ConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_tags"
                 _LOGGER.warning("Tag validation failed: %s", err)
             else:
-                error, failed_tags = await async_test_read(self.hass, user_input, tags)
+                error, failed_tags = username_error(user_input), ""
+                if error is None:
+                    error, failed_tags = await async_test_read(self.hass, user_input, tags)
                 if error:
                     errors["base"] = error
                     placeholders["tag"] = failed_tags
@@ -176,7 +195,7 @@ class S7ConfigFlow(ConfigFlow, domain=DOMAIN):
         """Change how the PLC is reached; the tags and their entities stay.
 
         The form opens with the stored settings, the password included (the
-        field masks it). Emptying the password field removes the password.
+        field masks it). Emptying the password or user name field removes it.
         """
         entry = self._get_reconfigure_entry()
         errors: dict[str, str] = {}
@@ -188,7 +207,9 @@ class S7ConfigFlow(ConfigFlow, domain=DOMAIN):
                 _parse_tags_for_validation(tags)
             except ValueError:  # stored before such a tag was refused; Configure reports it
                 tags = []
-            error, failed_tags = await async_test_read(self.hass, user_input, tags)
+            error, failed_tags = username_error(user_input), ""
+            if error is None:
+                error, failed_tags = await async_test_read(self.hass, user_input, tags)
             if error:
                 errors["base"] = error
                 placeholders["tag"] = failed_tags

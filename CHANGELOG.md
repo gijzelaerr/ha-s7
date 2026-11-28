@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Added
+- A user name for S7CommPlus PLCs with user management (UMAC), that is, users set up in TIA Portal. With a user name, the integration logs in with that user's name and password. The field only works with S7CommPlus over TLS; Setup and Reconfigure say so otherwise. Diagnostics redact it. Checked in Home Assistant 2026.11.3 against an S7-1500F CPU 1512SP F-1 PN (FW V4.1) and an S7-1200 CPU 1211C (FW V4.7): setup, reads, writes and a reload. With `s7commplus` 0.7.0 a refused user name or password is reported as a failed connection; the next `s7commplus` release raises `S7AuthenticationError` for it (gijzelaerr/s7commplus#242), and Setup then says the PLC refused the password.
 - Setup, Reconfigure and Options now say when the PLC refused the password, instead of reporting that the connection failed. On an S7CommPlus connection without TLS this works with the current `s7commplus`. On a TLS connection it needs an `s7commplus` release that raises `S7AuthenticationError` there too (gijzelaerr/s7commplus#223); until then a refused password is still reported as a failed connection.
 
 ### Changed

@@ -7,12 +7,12 @@ from typing import TYPE_CHECKING, Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.core import HomeAssistant
 
-from .const import CONF_PASSWORD
+from .const import CONF_PASSWORD, CONF_USERNAME
 
 if TYPE_CHECKING:
     from . import S7ConfigEntry
 
-TO_REDACT = {CONF_PASSWORD}
+TO_REDACT = {CONF_PASSWORD, CONF_USERNAME}
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: S7ConfigEntry) -> dict[str, Any]:
