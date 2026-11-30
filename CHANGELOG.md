@@ -4,14 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.5.0] - 2026-11-30
 
 ### Added
-- A user name for S7CommPlus PLCs with user management (UMAC), that is, users set up in TIA Portal. With a user name, the integration logs in with that user's name and password. The field only works with S7CommPlus over TLS; Setup and Reconfigure say so otherwise. Diagnostics redact it. Checked in Home Assistant 2026.11.3 against an S7-1500F CPU 1512SP F-1 PN (FW V4.1) and an S7-1200 CPU 1211C (FW V4.7): setup, reads, writes and a reload. With `s7commplus` 0.7.0 a refused user name or password is reported as a failed connection; the next `s7commplus` release raises `S7AuthenticationError` for it (gijzelaerr/s7commplus#242), and Setup then says the PLC refused the password.
-- Setup, Reconfigure and Options now say when the PLC refused the password, instead of reporting that the connection failed. On an S7CommPlus connection without TLS this works with the current `s7commplus`. On a TLS connection it needs an `s7commplus` release that raises `S7AuthenticationError` there too (gijzelaerr/s7commplus#223); until then a refused password is still reported as a failed connection.
+- A user name for S7CommPlus PLCs with user management (UMAC), that is, users set up in TIA Portal. With a user name, the integration logs in with that user's name and password. The field only works with S7CommPlus over TLS; Setup and Reconfigure say so otherwise. Diagnostics redact it. Checked in Home Assistant 2026.11.3 against an S7-1500F CPU 1512SP F-1 PN (FW V4.1) and an S7-1200 CPU 1211C (FW V4.7): setup, reads, writes and a reload. A refused user name or password is reported as such, since `s7commplus` 0.8.0 raises `S7AuthenticationError` for it (gijzelaerr/s7commplus#242).
+- Setup, Reconfigure and Options now say when the PLC refused the password, instead of reporting that the connection failed. This works with and without TLS; on TLS it needs `s7commplus` 0.8.0 (gijzelaerr/s7commplus#223).
 
 ### Changed
+- Requires `s7commplus` 0.8.0 and `python-snap7` 3.7.0.
 - The tests use Home Assistant's own `pytest-homeassistant` package (2026.11.2) instead of `pytest-homeassistant-custom-component`, which its maintainer has declared broken and which stopped at Home Assistant 2026.10.4. This moves the test environment to Home Assistant 2026.11.2 and Pillow 13.0.0. The integration itself is unchanged.
+
+### Fixed
+These come with `s7commplus` 0.8.0 and were checked on real PLCs with the `s7commplus` acceptance suite, not through Home Assistant:
+- An S7-1500 with firmware V2.9 or later now connects over S7CommPlus without TLS. Before, it reset the connection right after setup (gijzelaerr/s7commplus#34).
+- Writes and the SessionKey renewal work on S7-1500s on S7CommPlus without TLS (key family 00). Before, the PLC refused every write (gijzelaerr/s7commplus#248, gijzelaerr/s7commplus#250).
+- Writing a STRING or WSTRING that is a member of a struct or UDT works (gijzelaerr/s7commplus#238).
 
 ## [0.4.0] - 2026-11-14
 

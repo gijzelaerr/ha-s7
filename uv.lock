@@ -1012,9 +1012,9 @@ dev = [
     { name = "pytest", specifier = ">=8.0" },
     { name = "pytest-asyncio", specifier = ">=0.23" },
     { name = "pytest-homeassistant", specifier = ">=2026.11.3,<2026.11.4" },
-    { name = "python-snap7", specifier = ">=3.6.0" },
+    { name = "python-snap7", specifier = ">=3.7.0" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "s7commplus", specifier = ">=0.7.0" },
+    { name = "s7commplus", specifier = ">=0.8.0" },
 ]
 
 [[package]]
@@ -2063,11 +2063,11 @@ wheels = [
 
 [[package]]
 name = "python-snap7"
-version = "3.6.0"
+version = "3.7.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6e/f4/e8bd405c17fd34f39bea962cf5203e9ac84824257ab10f0a34ca76946356/python_snap7-3.6.0.tar.gz", hash = "sha256:6fafb711acb8e8fd85c4aaf7b767f83c9b004181225e4f43eba50ae7dc923633", size = 321213, upload-time = "2026-11-19T08:41:44.763Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/bc/1f8972b2ea23708da9f096238ff3188ea14cdc177018c08cd30d37a41dfb/python_snap7-3.7.0.tar.gz", hash = "sha256:b3abbd3ff0833a4a0fcb899c9be4f25ff7c6ff96e888fb8ab6332c08f0948b22", size = 333883, upload-time = "2026-11-30T07:19:56.047Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/35/8a/21c00387cab87a15dbb3d7069a8fdce92eb1f86491b2e8abfa943ce173c3/python_snap7-3.6.0-py3-none-any.whl", hash = "sha256:afc452997b491f2ebda65f30a2f5dea023b674374966d2eb3a32589d35b594ee", size = 165520, upload-time = "2026-11-19T08:41:43.218Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/03/291ba7da7897369e2ab1dca101da91dd6c103c4ce638977baf423c8e4522/python_snap7-3.7.0-py3-none-any.whl", hash = "sha256:23a61d6c9297d3549593c5ab7b1dfa687207482981a99da04b8f2d17c919f3c9", size = 170494, upload-time = "2026-11-30T07:19:54.625Z" },
 ]
 
 [[package]]
@@ -2223,14 +2223,14 @@ wheels = [
 
 [[package]]
 name = "s7commplus"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/24/62/0e56af1a9d92b8fd263f72f076539a0c667e2455750243a0d697ef2b3261/s7commplus-0.7.0.tar.gz", hash = "sha256:448b6fe98577b1ed115c0ee8b2933b927c012a026f06f5719147cf728a907b56", size = 543478, upload-time = "2026-11-19T07:17:43.781Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/32/ba/45b5a3f0605c1b0b1217b0751619b7f5c88cf9b2e53bc97dbc484085872f/s7commplus-0.8.0.tar.gz", hash = "sha256:8c8a5482bb8e47ef2fec6e64b5b61dbc4e4fa966b836faf280554934c0b60f8f", size = 549964, upload-time = "2026-11-30T07:31:05.545Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/4b/f6/00a0f3b002ba4ff1167528a8c5b9383d947df32df4b03d0f3035729d2459/s7commplus-0.7.0-py3-none-any.whl", hash = "sha256:c1221af7afbc2e3d7fd868dc5f4dc329c1cfb72e26f79f341d5c46673a27a824", size = 318759, upload-time = "2026-11-19T07:17:42.339Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/1d/ed94bcfb16464b00056faa0bd6ac1803dea09475701ab8788c86bf20da34/s7commplus-0.8.0-py3-none-any.whl", hash = "sha256:b1054cb87ab3e1d14d26eeb0f9e9181344b7c80315510448b07f68084989d1b8", size = 312804, upload-time = "2026-11-30T07:31:03.805Z" },
 ]
 
 [[package]]
