@@ -8,6 +8,6 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/gijzelaerr/ha-s7/issues",
   "loggers": ["s7", "s7commplus", "snap7"],
-  "requirements": ["python-snap7>=3.7.0", "s7commplus>=0.8.0"],
-  "version": "0.5.0"
+  "requirements": ["python-snap7>=3.8.0", "s7commplus>=0.9.0"],
+  "version": "0.6.0"
 }

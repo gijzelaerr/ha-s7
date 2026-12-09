@@ -21,8 +21,8 @@ override-dependencies = ["pyjwt>=2.15.0", "cryptography>=50.0.0"]
 # project itself to be installed as a package (which conflicts with HA's
 # custom_components loader).
 dev = [
-    "python-snap7>=3.7.0",
-    "s7commplus>=0.8.1",
+    "python-snap7>=3.8.0",
+    "s7commplus>=0.9.0",
     "homeassistant>=2024.12.0",
     "pytest>=8.0",
     "pytest-asyncio>=0.23",
