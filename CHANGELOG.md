@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.6.0] - 2026-12-09
+
+### Changed
+- Requires `python-snap7` 3.8.0 and `s7commplus` 0.9.0.
+
+### Fixed
+These come with the new libraries and were checked on real PLCs with their own test suites, not through Home Assistant:
+- On S7CommPlus without TLS, a wrong password is now refused with "invalid password" on PLCs that report the refusal with the failure flag clear, such as a CPU 1512C-1 PN with FW V2.9. Before, the connection succeeded without the access the password should give (gijzelaerr/s7commplus#267).
+- S7-1500 CPUs that advertise no SessionKey, seen on FW V1.8.4, connect over S7CommPlus without TLS (gijzelaerr/s7commplus#258).
+- A classic S7 tag with a bit index above 7, such as `DB1.DBX0.8`, is refused when it is entered, instead of reading a wrong bit (gijzelaerr/python-snap7#1018).
+
 ## [0.5.0] - 2026-11-30
 
 ### Added
