@@ -79,6 +79,18 @@ def is_connection_error(err: BaseException) -> bool:
     return isinstance(err, _CONNECTION_ERRORS)
 
 
+_TIMEOUT_ERRORS: tuple[type[BaseException], ...] = (
+    TimeoutError,
+    legacy_error.S7TimeoutError,
+    commplus_error.S7TimeoutError,
+)
+
+
+def is_timeout_error(err: BaseException) -> bool:
+    """Whether ``err`` means the PLC did not answer in time."""
+    return isinstance(err, _TIMEOUT_ERRORS)
+
+
 _AUTHENTICATION_ERRORS: tuple[type[BaseException], ...] = (
     legacy_error.S7AuthenticationError,
     commplus_error.S7AuthenticationError,
