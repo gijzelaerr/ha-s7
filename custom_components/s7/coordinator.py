@@ -14,7 +14,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from snap7.tags import Tag, parse_tag
 
 from .const import CONF_HOST, CONF_PORT, CONF_PROTOCOL, CONF_RACK, CONF_SLOT, DEFAULT_PROTOCOL, DOMAIN, plc_id
-from .plc import TagReadError, create_client, is_connection_error
+from .plc import TagReadError, create_client, is_connection_error, is_timeout_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -205,17 +205,28 @@ class S7Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Ask the PLC for its operating state; runs in the executor.
 
         A PLC that refuses the question is not asked again until the entry is
-        reloaded, so it costs one request, not one per poll.
+        reloaded, so it costs one request, not one per poll. So is one that
+        does not answer it at all, as a LOGO! 0BA8 does (#88). The tags have
+        just been read, so its timeout is about the question, not the
+        connection. A late answer would be taken for the reply to the next
+        request, so the connection is opened again first.
         """
         if self._cpu_state_refused:
             return None
         try:
             return self._client.get_cpu_state()
         except Exception as err:
-            if is_connection_error(err):
+            timed_out = is_timeout_error(err)
+            if is_connection_error(err) and not timed_out:
                 raise
             self._cpu_state_refused = True
             _LOGGER.info("%s does not report its CPU state, the CPU state sensor stays unknown: %s", self._host, err)
+            if timed_out:
+                try:
+                    self._client.disconnect()
+                except Exception:  # noqa: BLE001
+                    pass
+                self._blocking_connect()
             return None
 
     def _note_failed_tags(self, failed: dict[str, str]) -> None:

@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Fixed
+- A PLC that does not answer the CPU state question at all, such as a Siemens LOGO! 0BA8, no longer makes every poll fail with "Receive timeout" (since 0.5.0). The question is asked once, and when it times out the CPU state sensor stays unknown and the integration reconnects and keeps reading the tags (#88).
+
 ## [0.6.0] - 2026-12-09
 
 ### Changed
