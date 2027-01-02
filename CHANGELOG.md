@@ -4,7 +4,7 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.7.0] - 2027-01-02
 
 ### Added
 - A certificate fingerprint for S7CommPlus over TLS, in Setup and Reconfigure. With it, the connection is refused unless the PLC presents that certificate. Without it, any certificate is accepted as before, and the log shows the fingerprint to enter.
