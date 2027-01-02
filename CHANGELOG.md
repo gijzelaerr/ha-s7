@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+- A certificate fingerprint for S7CommPlus over TLS, in Setup and Reconfigure. With it, the connection is refused unless the PLC presents that certificate. Without it, any certificate is accepted as before, and the log shows the fingerprint to enter.
+
+### Changed
+- Works with the `s7commplus` release after 0.11.0, which refuses TLS when it has no way to check the PLC's certificate. **Update this integration before or together with that release:** 0.6.0 and older cannot connect over TLS with it. Connections without TLS are not affected.
+
 ### Fixed
 - A PLC that does not answer the CPU state question at all, such as a Siemens LOGO! 0BA8, no longer makes every poll fail with "Receive timeout" (since 0.5.0). The question is asked once, and when it times out the CPU state sensor stays unknown and the integration reconnects and keeps reading the tags (#88).
 

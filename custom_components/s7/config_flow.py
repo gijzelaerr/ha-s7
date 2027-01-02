@@ -14,6 +14,7 @@ from homeassistant.helpers.selector import TextSelector, TextSelectorConfig, Tex
 
 from . import async_move_plc_id
 from .const import (
+    CONF_CERTIFICATE_FINGERPRINT,
     CONF_HOST,
     CONF_PASSWORD,
     CONF_PORT,
@@ -35,7 +36,7 @@ from .const import (
     plc_id,
 )
 from .coordinator import parse_tags as _parse_tags_for_validation
-from .plc import create_client, is_authentication_error
+from .plc import create_client, is_authentication_error, is_certificate_error
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +52,7 @@ _CONNECTION_FIELDS: dict[vol.Marker, Any] = {
     vol.Optional(CONF_PORT, default=DEFAULT_PORT): int,
     vol.Optional(CONF_PROTOCOL, default=DEFAULT_PROTOCOL): vol.In(PROTOCOL_CHOICES),
     vol.Optional(CONF_USE_TLS, default=False): bool,
+    vol.Optional(CONF_CERTIFICATE_FINGERPRINT): str,
     vol.Optional(CONF_USERNAME): str,
     vol.Optional(CONF_PASSWORD): PASSWORD_SELECTOR,
 }
@@ -81,11 +83,25 @@ def username_error(connection: Mapping[str, Any]) -> str | None:
     return None
 
 
+def fingerprint_error(connection: Mapping[str, Any]) -> str | None:
+    """The error for a certificate fingerprint that is not one, or that the connection would not check, if any."""
+    fingerprint = connection.get(CONF_CERTIFICATE_FINGERPRINT)
+    if not fingerprint:
+        return None
+    if connection.get(CONF_PROTOCOL, DEFAULT_PROTOCOL) != PROTOCOL_S7COMMPLUS or not connection.get(CONF_USE_TLS):
+        return "fingerprint_needs_tls"
+    # Separators, and the "sha256 Fingerprint=" that openssl prints, are accepted as s7commplus does.
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", re.sub(r"[\s:-]", "", fingerprint.rsplit("=", 1)[-1])):
+        return "invalid_fingerprint"
+    return None
+
+
 def _blocking_test_read(connection: Mapping[str, Any], tags: list[str]) -> tuple[str | None, str]:
     """Connect over a throwaway connection and read the tags once.
 
     Returns ``(None, "")`` when it worked, ``("invalid_auth", "")`` when the PLC
-    refused the password, ``("cannot_connect", "")`` when it did not accept the
+    refused the password, ``("wrong_certificate", "")`` when it presented
+    another certificate than the pinned one, ``("cannot_connect", "")`` when it did not accept the
     connection for another reason, and ``("cannot_read_tag", names)`` when it
     did but the named tags could not be read.
     """
@@ -99,6 +115,7 @@ def _blocking_test_read(connection: Mapping[str, Any], tags: list[str]) -> tuple
         use_tls=connection.get(CONF_USE_TLS, False),
         password=connection.get(CONF_PASSWORD),
         username=connection.get(CONF_USERNAME),
+        certificate_fingerprint=connection.get(CONF_CERTIFICATE_FINGERPRINT),
     )
     try:
         try:
@@ -107,6 +124,9 @@ def _blocking_test_read(connection: Mapping[str, Any], tags: list[str]) -> tuple
             if is_authentication_error(err):
                 _LOGGER.warning("PLC refused the password: %s", err)
                 return "invalid_auth", ""
+            if is_certificate_error(err):
+                _LOGGER.warning("PLC certificate refused: %s", err)
+                return "wrong_certificate", ""
             _LOGGER.warning("PLC connection test failed: %s", err)
             return "cannot_connect", ""
         if not parsed:
@@ -167,7 +187,7 @@ class S7ConfigFlow(ConfigFlow, domain=DOMAIN):
                 errors["base"] = "invalid_tags"
                 _LOGGER.warning("Tag validation failed: %s", err)
             else:
-                error, failed_tags = username_error(user_input), ""
+                error, failed_tags = username_error(user_input) or fingerprint_error(user_input), ""
                 if error is None:
                     error, failed_tags = await async_test_read(self.hass, user_input, tags)
                 if error:
@@ -207,7 +227,7 @@ class S7ConfigFlow(ConfigFlow, domain=DOMAIN):
                 _parse_tags_for_validation(tags)
             except ValueError:  # stored before such a tag was refused; Configure reports it
                 tags = []
-            error, failed_tags = username_error(user_input), ""
+            error, failed_tags = username_error(user_input) or fingerprint_error(user_input), ""
             if error is None:
                 error, failed_tags = await async_test_read(self.hass, user_input, tags)
             if error:

@@ -71,6 +71,7 @@ class S7Coordinator(DataUpdateCoordinator[dict[str, Any]]):
         scan_interval: timedelta,
         protocol: str = DEFAULT_PROTOCOL,
         username: str | None = None,
+        certificate_fingerprint: str | None = None,
     ) -> None:
         super().__init__(
             hass,
@@ -88,6 +89,7 @@ class S7Coordinator(DataUpdateCoordinator[dict[str, Any]]):
             use_tls=use_tls,
             password=password,
             username=username,
+            certificate_fingerprint=certificate_fingerprint,
         )
         self._host = host
         self._parsed_tags = parse_tags(list(tags))
