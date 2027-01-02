@@ -14,6 +14,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 
 from .const import (
+    CONF_CERTIFICATE_FINGERPRINT,
     CONF_HOST,
     CONF_PASSWORD,
     CONF_PORT,
@@ -93,6 +94,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: S7ConfigEntry) -> bool:
         password=data.get(CONF_PASSWORD),
         username=data.get(CONF_USERNAME),
         use_tls=data.get(CONF_USE_TLS, False),
+        certificate_fingerprint=data.get(CONF_CERTIFICATE_FINGERPRINT),
         tags=options.get(CONF_TAGS, data.get(CONF_TAGS, [])),
         scan_interval=scan_interval,
         protocol=data.get(CONF_PROTOCOL, DEFAULT_PROTOCOL),

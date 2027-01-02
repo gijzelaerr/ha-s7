@@ -64,6 +64,7 @@ The integration is configured entirely through the HA UI. During setup:
 | TCP port | S7 port | `102` |
 | Protocol | `legacy` (classic S7 / PUT/GET) or `s7commplus` (S7-1200/1500) | `legacy` |
 | Use TLS | S7CommPlus V2/V3 only (S7-1200 FW ≥ 4.3 / S7-1500 FW ≥ 2.9) | off |
+| Certificate fingerprint | SHA-256 fingerprint of the PLC's certificate, S7CommPlus with TLS only. When empty, any certificate is accepted and the log shows the fingerprint to enter | — |
 | User name | User for a PLC with user management (UMAC); S7CommPlus with TLS only | — |
 | Password | PLC legitimation password, or the user's password with a user name (S7CommPlus only) | — |
 | Tags | Newline- or semicolon-separated PLC4X or nodeS7 addresses | — |
@@ -74,7 +75,7 @@ Rack and slot are only used by the legacy protocol.
 
 - **S7-300/400**: use `legacy`.
 - **S7-1200/1500 with PUT/GET enabled** (TIA Portal → CPU properties → Protection & security → Connection mechanisms → "Permit access with PUT/GET communication from remote partner"): `legacy` works and is the best-tested path.
-- **S7-1200/1500 with PUT/GET disabled**: use `s7commplus`, enable TLS and enter the PLC password where the firmware requires it. A PLC with user management (UMAC) needs a user name as well; leave it empty for an access-level password. S7CommPlus support is new and has so far only been tested against an emulator, so please report problems.
+- **S7-1200/1500 with PUT/GET disabled**: use `s7commplus`, enable TLS and enter the PLC password where the firmware requires it. A PLC with user management (UMAC) needs a user name as well; leave it empty for an access-level password. Enter the certificate fingerprint as well: without it, someone on the network can pose as the PLC and read the password. S7CommPlus support is new and has so far only been tested against an emulator, so please report problems.
 
 On S7-1200/1500, tags are addressed by absolute byte offset, so each data block you read must have **"Optimized block access" turned off**. Symbolic access to optimized blocks is not supported yet.
 

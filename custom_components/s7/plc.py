@@ -14,6 +14,8 @@ have "Optimized block access" turned off.
 
 from __future__ import annotations
 
+import inspect
+import logging
 from typing import Any, Protocol
 
 from s7commplus import Client as CommPlusClient
@@ -25,6 +27,8 @@ from snap7.tags import Tag, decode_tag, encode_tag
 from snap7.type import Area
 
 from .const import CPU_STATE_RUN, CPU_STATE_STOP, PROTOCOL_LEGACY, PROTOCOL_S7COMMPLUS
+
+_LOGGER = logging.getLogger(__name__)
 
 # Native object RIDs of the non-DB memory areas in S7CommPlus.
 _AREA_RIDS: dict[Area, int] = {
@@ -100,6 +104,11 @@ _AUTHENTICATION_ERRORS: tuple[type[BaseException], ...] = (
 def is_authentication_error(err: BaseException) -> bool:
     """Whether ``err`` means the PLC refused the password."""
     return isinstance(err, _AUTHENTICATION_ERRORS)
+
+
+def is_certificate_error(err: BaseException) -> bool:
+    """Whether ``err`` means the PLC presented another certificate than the pinned one."""
+    return isinstance(err, commplus_error.S7CertificateError)
 
 
 # What each library calls the operating states the sensor reports. Anything
@@ -209,26 +218,55 @@ class LegacyPlcClient:
 class CommPlusPlcClient:
     """S7CommPlus backend (s7commplus) for S7-1200/1500."""
 
-    def __init__(self, host: str, port: int, use_tls: bool, password: str | None, username: str | None = None) -> None:
+    def __init__(
+        self,
+        host: str,
+        port: int,
+        use_tls: bool,
+        password: str | None,
+        username: str | None = None,
+        certificate_fingerprint: str | None = None,
+    ) -> None:
         self._client = CommPlusClient()
         self._host = host
         self._port = port
-        self._use_tls = use_tls
         self._password = password
         self._username = username
+        self._tls_options: dict[str, Any] = {"use_tls": use_tls}
+        self._warn_unchecked = False
+        if use_tls and certificate_fingerprint:
+            self._tls_options["tls_cert_fingerprint"] = certificate_fingerprint
+        elif use_tls:
+            self._warn_unchecked = True
+            # s7commplus after 0.11.0 refuses TLS without a way to check the
+            # certificate, unless told to; older releases do not know the option.
+            if "tls_allow_untrusted" in inspect.signature(self._client.connect).parameters:
+                self._tls_options["tls_allow_untrusted"] = True
 
     @property
     def connected(self) -> bool:
         return bool(self._client.connected)
 
     def connect(self) -> None:
+        self._connect()
+        if self._warn_unchecked:
+            self._warn_unchecked = False  # once, not on every reconnect
+            fingerprint = self._client.peer_certificate_fingerprint()
+            _LOGGER.warning(
+                "The certificate of the PLC at %s is not checked. To accept only this PLC, enter its SHA-256 "
+                "fingerprint with Reconfigure: %s",
+                self._host,
+                fingerprint.hex() if fingerprint else "unknown",
+            )
+
+    def _connect(self) -> None:
         if not self._username:
-            self._client.connect(self._host, self._port, use_tls=self._use_tls, password=self._password or None)
+            self._client.connect(self._host, self._port, password=self._password or None, **self._tls_options)
             return
         # s7commplus takes a user name only through authenticate(). Given to
         # connect(), the password would first be tried without the user name,
         # which a PLC with user management (UMAC) refuses.
-        self._client.connect(self._host, self._port, use_tls=self._use_tls)
+        self._client.connect(self._host, self._port, **self._tls_options)
         try:
             self._client.authenticate(self._password or "", self._username)
         except BaseException:
@@ -323,10 +361,11 @@ def create_client(
     use_tls: bool,
     password: str | None,
     username: str | None = None,
+    certificate_fingerprint: str | None = None,
 ) -> PlcClient:
     """Build the backend for the configured protocol."""
     if protocol == PROTOCOL_S7COMMPLUS:
-        return CommPlusPlcClient(host, port, use_tls, password, username)
+        return CommPlusPlcClient(host, port, use_tls, password, username, certificate_fingerprint)
     if protocol == PROTOCOL_LEGACY:
         return LegacyPlcClient(host, rack, slot, port)
     raise ValueError(f"Unknown protocol: {protocol!r}")
